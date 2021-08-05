@@ -16,14 +16,20 @@ You can refer this [golang](https://golang.org/doc/install) installation page fo
 
 ### Can the provider modules be generated for the end-element(leaf level in yang file) at same hierarchy? 
 
-Yes, The modules can be generated at any hierarchy. It is recommended to keep the hierarchy smaller in size. One can refer the Samples directory for a similar example. 
+Yes, The modules can be generated at any hierarchy. It is recommended to keep the hierarchy smaller in size. One can refer the Samples directory for a similar example. Refer [link ](https://github.com/Juniper/junos-terraform/tree/master/Samples/bgp_traceoptions_filename) .
 
 ### Can the provider modules be generated for the end-element(leaf level in yang file) at parent hierarchy? 
 
-Yes, The modules can be generated at any hierarchy. It is recommended to keep the hierarchy smaller in size. If the parent has large number of elements having multiple sub-hierarchies and you only need few elements in them then generate multiple module with different hierarchies. One can refer the Samples directory for a similar example. 
+Yes, The modules can be generated at any hierarchy. It is recommended to keep the hierarchy smaller in size. If the parent has large number of elements having multiple sub-hierarchies and you only need few elements in them then generate multiple module with different hierarchies. One can refer the Samples directory for a similar example. Refer [link](https://github.com/Juniper/junos-terraform/tree/master/Samples/bgp_traceoptions_file) .
 
 ### Can mulitple modules be generated as part of single provider? 
 
-Yes, multiple xpath or modules can be generated together as a single provider and can be set on the device using a single test file. One can refer the Samples directory for a similar example. 
+Yes, multiple xpath or modules can be generated together as a single provider and can be set on the device using a single test file. One can refer the Samples directory for a similar example. Refer [link](https://github.com/Juniper/junos-terraform/tree/master/Samples/security_nat_source) .
 
-### 
+### Can modules be generated for a list having multiple keys?
+
+Yes, The modules can be generated at any hierarchy and multiple keys is supported. There may be a scenario when some keys are optional and that is still supported. One can refer the Samples directory for a similar example. Refer [link](https://github.com/Juniper/junos-terraform/tree/master/Samples/policy-options_policy-statement_from_route-filter) .
+
+### How are modules generated for elements which have choices in their hierarchy? 
+
+Choice are also supported in jtaf provider generation. One can refer the Samples directory for a similar example. Refer [link](https://github.com/Juniper/junos-terraform/tree/master/Samples/security_nat_source) .
