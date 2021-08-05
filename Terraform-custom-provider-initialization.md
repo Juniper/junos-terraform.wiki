@@ -1,0 +1,1 @@
+Terraform provides and regularly updates documentation to create and use custom providers. Refer [link](https://www.terraform.io/docs/language/providers/index.html)
