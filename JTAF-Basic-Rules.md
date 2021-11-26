@@ -105,5 +105,32 @@ resource "junos-device_Policy__OptionsPolicy__StatementTermThenAccept" "vsrx_1" 
 }
 ```
 
+## 5. Commit Sequences
 
+We get to the crown jewel of Junos - being commit based transactions. When we issue `terraform apply` operations to our network elements, Terraform instantiates an in memory graph, so it knows what resources to deploy and in what order. Our design guidance is to use Terraform modules, which is a deployment pattern for structuring `.tf` files. Our goal is to create a tree of `.tf` resources, with a single `commit` resource depending on a module of the actual resources to be deployed. This means in the Terraform graph, the resources are created first and the commit is issued last.
+
+When running `terraform destroy` the last resource to be destroyed will be a `commit` resource, which in essence is another `commit` sequence. This logic allows us to commit on `terraform apply` and `terraform destroy`. Hopefully that makes sense. 
+
+## 7. Ordering
+
+Where resources are required in a specific order, or with resources that have significant dependencies, you can use the `depends_on = []` key within a resource, pointing to one or more Terraform resource addresses. With independent groups and the smallest unit of concern approach we take, this is a non-issue, but there may be edge cases we're not currently aware of.
+
+Here's an example of `depends_on`. It doesn't make sense semantically, but it shows the syntax. A better example would be an _irb_ relying on a _vlan_ to be present. This is great for ensuring the conditions are present for a successful deployment and can provide guard rails for botched deployments.
+
+```bash
+resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_1" {
+    resource_name = "vsrx_1"
+    name = "global"
+    name__1 = "partner_net_1"
+    ip__prefix = "10.0.0.0/24"
+}
+
+resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
+    resource_name = "vsrx_1"
+    name = "global"
+    name__1 = "partner_net_2"
+    ip__prefix = "10.0.1.0/24"
+    depends_on = [junos-device_SecurityAddress__BookAddressIp__Prefix.vsrx_1]
+}
+```
 
