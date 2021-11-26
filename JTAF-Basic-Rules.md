@@ -164,7 +164,7 @@ When running `terraform destroy` the last resource to be destroyed will be a `co
 
 Here is an example of a Terraform Module in the [samples directory](WIP).
 
-## 7. Ordering
+## 6. Ordering
 
 Where resources are required in a specific order, or with resources that have significant dependencies, you can use the `depends_on = []` key within a resource, pointing to one or more Terraform resource addresses. With independent groups and the smallest unit of concern approach we take, this is a non-issue, but there may be edge cases we're not currently aware of.
 
@@ -186,4 +186,24 @@ resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
     depends_on = [junos-device_SecurityAddress__BookAddressIp__Prefix.vsrx_1]
 }
 ```
+
+## 7. Updating Resources and Deleting Individual Ones
+
+Junos relies on the commit actions to be applied at the end of each transaction. Terraform doesn't know anything about transactions, so we must consider how to apply commits. If you look in the directory `samples/tf_module_template`, there is the best practice module way of using JTAF providers. A commit is applied last to a bunch of resources when `terraform apply` is ran. On `terraform-destroy` there is another commit which uses inverse logic (i.e., the commit is applied when the delete action is called. This is in source code, so don't worry too much!).
+
+If you're using the Terraform module as a template, then there's one situation you will find yourself in that you need to address.
+That is in the case of deleting individual resources or updating them.
+
+You will need to `taint` the commit resource so that Terraform will apply a commit after the `terraform apply` stage.
+A taint does nothing more than mark the resource for a re-deploy. The input to the command is a Terraform address, which references a resource in the `main.tf` top level module file.
+
+```bash
+terraform taint junos-vsrx_commit.commit-main
+```
+
+When you run `terraform apply` after the taint and making other changes to one or more resources, the commit will be applied.
+
+
+
+
 
