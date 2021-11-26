@@ -6,8 +6,6 @@ Good examples are setting an `accept` attribute on a route filter, or a `instanc
 
 Why groups you ask? Glad you asked. The Junos configuration will inherit each group and merge the contents of the contents at commit time. Junos configuration groups are effectively named config blobs that can be managed through the Junos NETCONF transaction engine. However, we do not want to burden our provider code with having to understand the Junos configuration and to keep the project simple and the code maintainable, we concentrate on the smallest blobs of concern.
 
-**There is one exception to this rule and only one.** If you are running immutable infrastructure like on a cloud or virtual nodes and you do not ever foresee mutating the state of deployed configuration (deletion is not mutation, you can delete!), then having one configuration group is fine.
-
 Here is an example of two different groups. Junos will converge both of these entries into the global address book.
 
 ```bash
@@ -82,7 +80,34 @@ vsrx_demo_3 {
 }
 ```
 
-Here, both entries are contained in the same Junos group and we've broken our smallest concern rule. Therefore, if we update the code in HCL for partner_net_2 and run terraform to make the appropriate changes, partner_net_1 will vanish. This is an expected outcome of the way the driver handles update transactions and is not a bug.
+Here, both entries are contained in the same Junos group and we've broken our smallest concern rule. Therefore, if we update the code in HCL for partner_net_2 and run terraform to make the appropriate changes, partner_net_1 will vanish. This is an expected outcome of the way the driver handles update transactions and is not a bug. Secondly, if we run a `terraform plan` after the previous `apply`, then Terraform informs us of a change that's required:
+
+```bash
+An execution plan has been generated and is shown below.
+Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # junos-device_SecurityAddress__BookAddressIp__Prefix.vsrx_demo_3 will be updated in-place
+  ~ resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_demo_3" {
+        id            = "127.0.0.1_vsrx_demo_3"
+      ~ ip__prefix    = "10.0.1.0/24" -> "10.0.0.0/24"
+        name          = "global"
+      ~ name__1       = "partner_net_4" -> "partner_net_3"
+        resource_name = "vsrx_demo_3"
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+------------------------------------------------------------------------
+
+Note: You didn't specify an "-out" parameter to save this plan, so Terraform
+can't guarantee that exactly these actions will be performed if
+"terraform apply" is subsequently run.
+```
+
+It does this because we're overwriting the local state when the remote state data is fetched. This is the danger of using things like a list of resources in a single resource. Everything in JTAF is designed around the notion of smallest unit of concern and despite HCL being able to support different data types like sets and lists etc, it's now how JTAF has been designed.
 
 ## 2. Avoid inserting whitespace into key values within HCL code.
 
@@ -154,7 +179,7 @@ resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_1" {
 }
 
 resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
-    resource_name = "vsrx_1"
+    resource_name = "vsrx_2"
     name = "global"
     name__1 = "partner_net_2"
     ip__prefix = "10.0.1.0/24"
