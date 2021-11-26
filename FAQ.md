@@ -10,7 +10,18 @@ Refer to the [provider](https://www.terraform.io/docs/language/providers/index.h
 
 Start simple and build knowledge. JTAF works at the intersection between network programmability, more importantly YANG and NETCONF and Terraform with HCL. Whilst JTAF makes it easier for you to build providers, it isn't foolproof and you will need to understand a bit of everything before you'll make the most of JTAF.
 
-Introduction videos:
+**Videos**
+Introduction: https://youtu.be/eH24eCZc7pE
+
+Installation: https://youtu.be/aTF7_Uscd9Q
+
+Generate: https://youtu.be/UgsFU7UplRE
+
+Execution: https://youtu.be/Lfkc38wzhNg
+
+Interface Configuration: https://youtu.be/iCnnkDodUgQ
+
+BGP Configuration: https://youtu.be/nQVNCNCJZRc
 
 
 ### Technical Knowledge Requirements ​
