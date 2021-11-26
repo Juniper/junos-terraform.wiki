@@ -11,15 +11,15 @@ Why groups you ask? Glad you asked. The Junos configuration will inherit each gr
 Here is an example of two different groups. Junos will converge both of these entries into the global address book.
 
 ```bash
-resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_1" {
-    resource_name = "vsrx_1"
+resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_demo_1" {
+    resource_name = "vsrx_demo_1"
     name = "global"
     name__1 = "partner_net_1"
     ip__prefix = "10.0.0.0/24"
 }
 
-resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
-    resource_name = "vsrx_2"
+resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_demo_2" {
+    resource_name = "vsrx_demo_2"
     name = "global"
     name__1 = "partner_net_2"
     ip__prefix = "10.0.1.0/24"
@@ -29,23 +29,40 @@ resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
 They appear in Junos like this:
 
 ```bash
-[WIP]
+vsrx_demo_1 {
+    security {
+        address-book {
+            global {
+                address partner_net_1 10.0.0.0/24;
+            }
+        }
+    }
+}
+vsrx_demo_2 {
+    security {
+        address-book {
+            global {
+                address partner_net_2 10.0.1.0/24;
+            }
+        }
+    }
+}
 ```
 
-Here is the same represented in a single group.
+Here is the same style represented in a single group.
 
 ```bash
-resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_1" {
-    resource_name = "vsrx_1"
+resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_demo_3" {
+    resource_name = "vsrx_demo_3"
     name = "global"
-    name__1 = "partner_net_1"
+    name__1 = "partner_net_3"
     ip__prefix = "10.0.0.0/24"
 }
 
-resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
-    resource_name = "vsrx_1"
+resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_demo_4" {
+    resource_name = "vsrx_demo_3"
     name = "global"
-    name__1 = "partner_net_2"
+    name__1 = "partner_net_4"
     ip__prefix = "10.0.1.0/24"
 }
 ```
@@ -53,7 +70,16 @@ resource "junos-device_SecurityAddress__BookAddressIp__Prefix" "vsrx_2" {
 Here is the resulting Junos configuration:
 
 ```bash
-[WIP]
+vsrx_demo_3 {
+    security {
+        address-book {
+            global {
+                address partner_net_3 10.0.0.0/24;
+                address partner_net_4 10.0.1.0/24;
+            }
+        }
+    }
+}
 ```
 
 Here, both entries are contained in the same Junos group and we've broken our smallest concern rule. Therefore, if we update the code in HCL for partner_net_2 and run terraform to make the appropriate changes, partner_net_1 will vanish. This is an expected outcome of the way the driver handles update transactions and is not a bug.
@@ -109,7 +135,9 @@ resource "junos-device_Policy__OptionsPolicy__StatementTermThenAccept" "vsrx_1" 
 
 We get to the crown jewel of Junos - being commit based transactions. When we issue `terraform apply` operations to our network elements, Terraform instantiates an in memory graph, so it knows what resources to deploy and in what order. Our design guidance is to use Terraform modules, which is a deployment pattern for structuring `.tf` files. Our goal is to create a tree of `.tf` resources, with a single `commit` resource depending on a module of the actual resources to be deployed. This means in the Terraform graph, the resources are created first and the commit is issued last.
 
-When running `terraform destroy` the last resource to be destroyed will be a `commit` resource, which in essence is another `commit` sequence. This logic allows us to commit on `terraform apply` and `terraform destroy`. Hopefully that makes sense. 
+When running `terraform destroy` the last resource to be destroyed will be a `commit` resource, which in essence is another `commit` sequence. This logic allows us to commit on `terraform apply` and `terraform destroy`. Hopefully that makes sense.
+
+Here is an example of a Terraform Module in the [samples directory](WIP).
 
 ## 7. Ordering
 
