@@ -203,7 +203,10 @@ terraform taint junos-vsrx_commit.commit-main
 
 When you run `terraform apply` after the taint and making other changes to one or more resources, the commit will be applied.
 
+## 8. `apply-groups` is included already
 
+With regards to XPath expressions and building the contents of the provider, you do not need to include any `apply-group` statements. The data structure created in each `.go` file already includes the correct XML tag.
 
+You must ensure that the XPath you include is valid for the Junos configuration hierarchy. If in doubt, try inserting data into a Junos instance and try the path out first on the CLI before building a data structure that will be invalid with a JTAF XPath expression.
 
-
+Concrete rules: do not include `apply-groups`, `apply-macro` or `group` in any XPaths. 
