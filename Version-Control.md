@@ -12,13 +12,13 @@ Using the example provider that can be created using the assets in the `samples/
     └── juniper
         └── providers
             └── junos-vsrx
-                └── 20.32.0101
+                └── 20.32.101
                     ├── darwin_amd64
                     │   └── terraform-provider-junos-vsrx
                     └── linux_amd64
 ```
 
-Note the `20.32.0101` version.
+Note the `20.32.101` version.
 
 This represents a vSRX 20.3R2.1 software release with a Terraform provider build of `01`.
 The Terraform provider build number is only significant either to Juniper (if it's a public provider) or to you, if you've created one.
